@@ -30,19 +30,19 @@ EOT
   type = map(object({
     api_id                        = string
     integration_type              = string
-    request_templates             = optional(map(string))
-    request_parameters            = optional(map(string))
-    region                        = optional(string)
-    payload_format_version        = optional(string)
-    passthrough_behavior          = optional(string)
-    integration_uri               = optional(string)
-    integration_subtype           = optional(string)
-    integration_method            = optional(string)
-    description                   = optional(string)
-    credentials_arn               = optional(string)
-    content_handling_strategy     = optional(string)
-    connection_type               = optional(string)
     connection_id                 = optional(string)
+    connection_type               = optional(string)
+    content_handling_strategy     = optional(string)
+    credentials_arn               = optional(string)
+    description                   = optional(string)
+    integration_method            = optional(string)
+    integration_subtype           = optional(string)
+    integration_uri               = optional(string)
+    passthrough_behavior          = optional(string)
+    payload_format_version        = optional(string)
+    region                        = optional(string)
+    request_parameters            = optional(map(string))
+    request_templates             = optional(map(string))
     template_selection_expression = optional(string)
     timeout_milliseconds          = optional(number)
     response_parameters = optional(list(object({
@@ -53,6 +53,14 @@ EOT
       server_name_to_verify = optional(string)
     }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.apigatewayv2_integrations : (
+        v.integration_method == null || (contains(["ANY", "DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"], v.integration_method))
+      )
+    ])
+    error_message = "must be one of: \"ANY\", \"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"PATCH\", \"POST\", \"PUT\""
+  }
   validation {
     condition = alltrue([
       for k, v in var.apigatewayv2_integrations : (
@@ -67,8 +75,8 @@ EOT
         v.payload_format_version == null || (contains(["1.0", "2.0"], v.payload_format_version))
       )
     ])
-    error_message = "must be one of: 1.0, 2.0"
+    error_message = "must be one of: \"1.0\", \"2.0\""
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
